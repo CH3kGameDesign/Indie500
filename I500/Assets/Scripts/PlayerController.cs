@@ -131,6 +131,7 @@ public class PlayerController : MonoBehaviour
     private int[] i_graffitiButtons = new int[0];
     private int i_graffitiCount = 0;
     private bool b_graffitiAscending = true;
+    private float f_graffitiTimer = 0;
     #endregion
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -151,7 +152,12 @@ public class PlayerController : MonoBehaviour
     {
         CameraJuiceHandler();
         if (b_midGraffiti)
+        {
+            f_graffitiTimer += Time.deltaTime;
+            if (f_graffitiTimer >= _curGraffiti.F_inputTimer)
+                Graffiti_Fail();
             return;
+        }
         CameraMovement();
         AnimationUpdate();
         if (!_curVehicle)
@@ -654,6 +660,7 @@ public class PlayerController : MonoBehaviour
     {
         _curGraffiti = _graffiti;
         i_graffitiButtons = _buttons;
+        f_graffitiTimer = 0f;
 
         b_graffitiAscending = _ascending;
         if (_ascending)
@@ -720,6 +727,7 @@ public class PlayerController : MonoBehaviour
         T_cameraHook.eulerAngles = _rot;
         string _anim = "Graffiti_" + UnityEngine.Random.Range(1, 3).ToString();
         A_model.Play(_anim);
+        _curGraffiti.MoveStart(i_graffitiCount);
     }
     void Graffiti_Input(int _num)
     {
@@ -730,6 +738,7 @@ public class PlayerController : MonoBehaviour
             //Success
             _curGraffiti.OnSuccess(i_graffitiCount);
             CM_camera.Lens.FieldOfView = CameraJuice.FOV_graffitiImpact;
+            f_graffitiTimer = 0f;
             
             if (b_graffitiAscending) i_graffitiCount++;
             else i_graffitiCount--;

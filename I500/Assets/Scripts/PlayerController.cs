@@ -121,7 +121,7 @@ public class PlayerController : MonoBehaviour
     }
     #endregion
     private VehicleSeat _curVehicle = null;
-    private Pickup _curPickup = null;
+    private List<Pickup> _curPickup = new List<Pickup>();
     private Interact _curInteract = null;
     public List<Interact> _possibleInteract = new List<Interact>();
 
@@ -584,15 +584,15 @@ public class PlayerController : MonoBehaviour
     void DisableGroundPound() { b_groundPound = false; }
     void InteractInput()
     {
-        if (_curPickup != null)
-        {
-            ThrowHandler();
-            return;
-        }
         if (_curInteract != null && Input.B_interact)
         {
             Input.B_interact = false;
             _curInteract.PlayerInteract(this);
+        }
+        else if (_curPickup.Count > 0)
+        {
+            ThrowHandler();
+            return;
         }
     }
     private bool _aiming = false;
@@ -601,8 +601,8 @@ public class PlayerController : MonoBehaviour
         if (Input.B_interact)
         {
             Input.B_interact = false;
-            _curPickup.OnDropped(Vector3.zero);
-            _curPickup = null;
+            _curPickup[0].OnDropped(Vector3.zero);
+            _curPickup.RemoveAt(0);
             _aiming = false;
         }
         else if (Input.B_fire)
@@ -611,24 +611,28 @@ public class PlayerController : MonoBehaviour
         }
         else if (_aiming)
         {
-            _curPickup.OnDropped(T_cameraHook.transform.forward * F_throwForce);
-            _curPickup = null;
+            _curPickup[0].OnDropped(T_cameraHook.transform.forward * F_throwForce);
+            _curPickup.RemoveAt(0);
             _aiming = false;
         }
     }
     public void SetVehicle(VehicleSeat _seat) { _curVehicle = _seat; }
     public void SetPickup(Pickup _pickup)
     {
-        _curPickup = _pickup;
+        _curPickup.Add(_pickup);
     }
     void InteractHandler()
     {
         if (_possibleInteract.Count > 0)
-            Interact_Check(_possibleInteract[0]);
+            for (int i = _possibleInteract.Count - 1; i >= 0; i--)
+            {
+                if (Interact_Check(_possibleInteract[i]))
+                    break;
+            }
         else
-            Interact_Check(null);
+                Interact_Check(null);
     }
-    void Interact_Check(Interact _interact = null)
+    bool Interact_Check(Interact _interact = null)
     {
         bool _valid = _interact != null;
         if (_valid) _valid = _interact.B_canInteract;
@@ -642,6 +646,7 @@ public class PlayerController : MonoBehaviour
             _curInteract = _interact;
             TM_interactText.text = _curInteract.GetInteractString();
         }
+        return _valid;
     }
     void Interact_Enter(Interact _interact)
     {

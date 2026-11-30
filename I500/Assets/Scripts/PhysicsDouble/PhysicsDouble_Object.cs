@@ -33,16 +33,21 @@ public class PhysicsDouble_Object : MonoBehaviour
         else
             _timerCheck = 0;
     }
-    public void OnPickedUp(Transform _transform)
+    public void OnPickedUp(Transform _transform, float _height = 0)
     {
         _updateSurface = false;
         RB_physics.isKinematic = true;
         T_model.parent = _transform;
-        T_model.localPosition = Vector3.zero;
+        T_model.localPosition = Vector3.up * _height;
         T_model.localRotation = Quaternion.identity;
         RB_physics.transform.parent = _transform;
-        RB_physics.transform.localPosition = Vector3.zero;
+        RB_physics.transform.localPosition = Vector3.up * _height;
         RB_physics.transform.localRotation = Quaternion.identity;
+    }
+    public void InventoryChange(float _height)
+    {
+        T_model.localPosition = Vector3.up * _height;
+        RB_physics.transform.localPosition = Vector3.up * _height;
     }
     public void OnDropped()
     {

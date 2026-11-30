@@ -24,6 +24,7 @@ public class PlayerController : MonoBehaviour
     public TextMeshProUGUI TM_graffitiLineText;
     public SplineFollower SF_splineFollower;
     public ParticleSystem PS_chargeParticles;
+    public List<Image> I_pickupImages = new List<Image>();
     #endregion
     #region Input
     private inputClass Input = new inputClass();
@@ -137,6 +138,7 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         SetCursorLock(true);
+        Pickup_Update();
     }
 
     void SetCursorLock(bool _locked)
@@ -604,6 +606,7 @@ public class PlayerController : MonoBehaviour
             _curPickup[0].OnDropped(Vector3.zero);
             _curPickup.RemoveAt(0);
             _aiming = false;
+            Pickup_Update();
         }
         else if (Input.B_fire)
         {
@@ -614,12 +617,31 @@ public class PlayerController : MonoBehaviour
             _curPickup[0].OnDropped(T_cameraHook.transform.forward * F_throwForce);
             _curPickup.RemoveAt(0);
             _aiming = false;
+            Pickup_Update();
         }
     }
     public void SetVehicle(VehicleSeat _seat) { _curVehicle = _seat; }
     public void SetPickup(Pickup _pickup)
     {
         _curPickup.Add(_pickup);
+        Pickup_Update();
+    }
+    void Pickup_Update(int _startInt = 0)
+    {
+        //Prior to Collection
+        for (int i = 0; i < _startInt; i++)
+            I_pickupImages[i].gameObject.SetActive(false);
+        //In Collection
+        float _height = 0;
+        for (int i = _startInt; i < _curPickup.Count; i++)
+        {
+            _height += _curPickup[i].InventoryChange(_height);
+            I_pickupImages[i].gameObject.SetActive(true);
+            I_pickupImages[i].sprite = _curPickup[i].S_icon;
+        }
+        //After Collection
+        for (int i = _curPickup.Count; i < I_pickupImages.Count; i++)
+            I_pickupImages[i].gameObject.SetActive(false);
     }
     void InteractHandler()
     {

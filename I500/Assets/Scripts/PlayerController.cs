@@ -25,6 +25,14 @@ public class PlayerController : MonoBehaviour
     public SplineFollower SF_splineFollower;
     public ParticleSystem PS_chargeParticles;
     public List<Image> I_pickupImages = new List<Image>();
+    public TextMeshProUGUI TM_speed;
+    public List<SpeedImageClass> I_speedImages = new List<SpeedImageClass>();
+    [System.Serializable]
+    public class SpeedImageClass
+    {
+        public Image I_image;
+        public float f_amt;
+    }
     #endregion
     #region Input
     private inputClass Input = new inputClass();

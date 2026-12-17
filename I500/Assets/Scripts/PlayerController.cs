@@ -163,7 +163,7 @@ public class PlayerController : MonoBehaviour
         CameraJuiceHandler();
         if (b_midGraffiti)
         {
-            f_graffitiTimer += Time.deltaTime;
+            f_graffitiTimer += Time.fixedDeltaTime;
             if (f_graffitiTimer >= _curGraffiti.F_inputTimer)
                 Graffiti_Fail();
             return;
@@ -172,6 +172,25 @@ public class PlayerController : MonoBehaviour
         AnimationUpdate();
         if (!_curVehicle)
             InteractInput();
+    }
+    float f_curSpeed = 0;
+    float f_maxUISpeed = 20;
+    void UI_Speed_Update()
+    {
+        float _speed = RB_playerPhysics.linearVelocity.magnitude;
+        if (b_grinding) _speed = Mathf.Abs(curGrindSpeed);
+        if (_speed > f_curSpeed) f_curSpeed = _speed;
+        else f_curSpeed = Mathf.Lerp(f_curSpeed, _speed, 2f / Time.deltaTime);
+        f_curSpeed = Mathf.Min(f_curSpeed, 99);
+        string _speedText = Mathf.Round(f_curSpeed).ToString();
+        if (_speedText.Length == 1) _speedText = "0" + _speedText;
+        TM_speed.text = _speedText;
+        float _progress = f_curSpeed / f_maxUISpeed;
+        for (int i = 0; i < I_speedImages.Count; i++)
+        {
+            I_speedImages[i].I_image.fillAmount = _progress / I_speedImages[i].f_amt;
+            _progress -= I_speedImages[i].f_amt;
+        }
     }
     Vector2 v2_animMove;
     void AnimationUpdate()
@@ -838,6 +857,7 @@ public class PlayerController : MonoBehaviour
             RB_playerPhysics.AddForce(v3_rotMove, ForceMode.Impulse);
         }
         SpeedControl();
+        UI_Speed_Update();
     }
     private void SpeedControl()
     {
@@ -850,7 +870,7 @@ public class PlayerController : MonoBehaviour
         // limit velocity if needed
         if(flatVel.magnitude > _moveSpeed && !b_dashing && !b_sliding)
         {
-            Vector3 limitedVel = flatVel.normalized * F_moveSpeed;
+            Vector3 limitedVel = flatVel.normalized * _moveSpeed;
             RB_playerPhysics.linearVelocity = new Vector3(limitedVel.x, RB_playerPhysics.linearVelocity.y, limitedVel.z);
         }
     }
